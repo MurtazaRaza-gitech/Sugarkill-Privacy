@@ -22,7 +22,6 @@
     /* =========================================================
        SugarKill Privacy Policy — single-file stylesheet
        Theme: Soft Lifestyle (lavender + baby pink)
-       All styles are embedded. No external dependencies.
        ========================================================= */
 
     /* ---------- 1. Design tokens ---------- */
@@ -98,14 +97,12 @@
 
     img, svg { max-width: 100%; }
 
-    /* Visible keyboard focus */
     :focus-visible {
       outline: 3px solid var(--primary-light);
       outline-offset: 3px;
       border-radius: 6px;
     }
 
-    /* Skip link */
     .skip-link {
       position: absolute;
       left: -9999px;
@@ -265,7 +262,6 @@
       overflow: hidden;
     }
 
-    /* Soft decorative blur circles (CSS only) */
     .hero-panel::before,
     .hero-panel::after {
       content: "";
@@ -346,7 +342,18 @@
       flex-wrap: wrap;
       justify-content: center;
       gap: 12px;
-      margin-bottom: 30px;
+      margin-bottom: 14px;
+    }
+
+    .hero-fallback {
+      text-align: center;
+      font-size: .82rem;
+      color: var(--muted);
+      margin: 0 0 30px;
+    }
+    .hero-fallback a {
+      color: var(--primary);
+      font-weight: 600;
     }
 
     .commit-card {
@@ -378,7 +385,7 @@
       margin-top: 2px;
     }
 
-    /* ---------- 6. Main layout (TOC + content) ---------- */
+    /* ---------- 6. Main layout ---------- */
     .layout {
       display: grid;
       grid-template-columns: 272px minmax(0, 1fr);
@@ -454,7 +461,6 @@
       color: #fff;
     }
 
-    /* Mobile TOC toggle (hidden on desktop) */
     .toc-toggle {
       display: none;
       width: 100%;
@@ -490,7 +496,6 @@
       margin-bottom: 22px;
       box-shadow: var(--shadow-sm);
     }
-    .card:focus { outline: none; }
 
     .card h2 {
       display: flex;
@@ -594,7 +599,7 @@
       justify-content: center;
     }
 
-    /* ---------- 10. Chips (field lists) ---------- */
+    /* ---------- 10. Chips ---------- */
     .chips {
       display: flex;
       flex-wrap: wrap;
@@ -940,7 +945,6 @@
       .hero-actions { gap: 10px; }
     }
 
-    /* ---------- 19. Reduced motion ---------- */
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       *, *::before, *::after {
@@ -949,117 +953,203 @@
       }
     }
 
-    /* ---------- 20. Print layout ---------- */
+    /* =========================================================
+       19. PRINT LAYOUT — REWRITTEN
+       ---------------------------------------------------------
+       Fixes:
+       - Cards use break-inside: auto (previously avoid, which
+         caused blank pages because 16 tall cards cannot fit
+         on any page).
+       - Small semantic units use break-inside: avoid.
+       - All sticky/fixed elements forced to static.
+       - overflow/height forced to visible/auto on all
+         content containers.
+       - visibility: hidden never applied to content.
+       - body background forced to #fff.
+       - Grid containers forced to block for reliable
+         pagination.
+       - Long URLs/emails wrap.
+       ========================================================= */
     @media print {
-      @page { margin: 16mm 14mm; }
+      @page {
+        margin: 16mm 14mm;
+      }
 
+      /* ---------- Base paper reset ---------- */
       html, body {
         background: #fff !important;
+        background-image: none !important;
         color: #000 !important;
         font-size: 10.5pt;
         line-height: 1.5;
+        overflow: visible !important;
+        height: auto !important;
+        max-height: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
       }
 
+      /* Disable animations, transitions, shadows, transforms */
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        box-shadow: none !important;
+        text-shadow: none !important;
+        transform: none !important;
+        float: none !important;
+      }
+
+      /* ---------- Hide interactive chrome ONLY ---------- */
+      .skip-link,
       .site-header,
       .toc,
+      .toc-toggle,
+      .toc-nav,
       .hero-actions,
+      .hero-fallback,
       .back-to-top,
-      .skip-link,
       .site-footer,
       .no-print {
         display: none !important;
+        position: static !important;
       }
 
-      .container { max-width: none; padding: 0; }
-
-      .hero { padding: 0 0 10px; }
-
-      .hero-panel {
-        box-shadow: none !important;
-        border: 1px solid #ccc !important;
-        background: #fff !important;
-        padding: 14px 16px !important;
-        border-radius: 8px !important;
-      }
-      .hero-panel::before,
-      .hero-panel::after { display: none !important; }
-
-      .hero-icon {
-        background: #fff !important;
-        border: 1px solid #ccc;
-        box-shadow: none !important;
-        width: 48px; height: 48px;
-        border-radius: 12px;
-      }
-      .hero-icon svg { color: #000 !important; width: 26px; height: 26px; }
-
-      .layout { display: block; padding: 0; }
-
-      .card {
-        box-shadow: none !important;
-        border: 1px solid #ccc !important;
-        border-radius: 8px !important;
-        padding: 14px 16px !important;
-        margin-bottom: 12px !important;
-        break-inside: avoid;
-        page-break-inside: avoid;
-        background: #fff !important;
-      }
-
-      .card h2 { break-after: avoid; page-break-after: avoid; font-size: 1.1rem; }
-      .card h3 { break-after: avoid; page-break-after: avoid; }
-
-      .num {
-        background: #fff !important;
-        color: #000 !important;
-        border: 1px solid #999;
-        box-shadow: none !important;
-      }
-
+      /* ---------- Make every content container printable ---------- */
+      .container,
+      .layout,
+      .content,
+      main,
+      section,
+      .card,
       .subcard,
       .perm-card,
       .tp-card,
       .contact-item,
       .faq-item,
-      .commit-card {
+      .hero,
+      .hero-panel,
+      .commit-card,
+      .commit-item {
+        display: block !important;
+        position: static !important;
+        width: auto !important;
+        max-width: 100% !important;
+        height: auto !important;
+        max-height: none !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+        opacity: 1 !important;
+        visibility: visible !important;
         background: #fff !important;
-        border: 1px solid #ccc !important;
+        background-image: none !important;
         box-shadow: none !important;
-        break-inside: avoid;
-        page-break-inside: avoid;
+        border-radius: 8px !important;
       }
 
+      .container { padding: 0 !important; max-width: none !important; }
+      .layout { padding: 0 !important; gap: 0 !important; }
+
+      /* Hide decorative blur circles */
+      .hero-panel::before,
+      .hero-panel::after {
+        display: none !important;
+        content: none !important;
+      }
+
+      /* ---------- Grids: stack in print for reliable pagination ---------- */
+      .perm-grid,
+      .tp-grid,
+      .contact-grid,
+      .commit-card {
+        display: block !important;
+      }
+      .perm-grid > *,
+      .tp-grid > *,
+      .contact-grid > *,
+      .commit-card > * {
+        margin-bottom: 10px !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+
+      /* ---------- Pagination rules ---------- */
+      /* Cards CAN split across pages — this is the key fix. */
+      .card {
+        break-inside: auto !important;
+        page-break-inside: auto !important;
+        border: 1px solid #ccc !important;
+        padding: 14px 16px !important;
+        margin-bottom: 12px !important;
+      }
+
+      /* Small semantic units stay together. */
+      .subcard,
+      .callout,
+      .faq-item,
+      ol.steps li,
+      ul.clean li,
+      .chips,
+      .chip {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+
+      /* Headings never orphaned from their following content. */
+      .card h2,
+      .card h3,
+      .subcard h3 {
+        break-after: avoid !important;
+        page-break-after: avoid !important;
+      }
+
+      /* ---------- Neutralise colored UI for print ---------- */
+      .num {
+        background: #fff !important;
+        color: #000 !important;
+        border: 1px solid #999 !important;
+      }
+      .perm-icon {
+        background: #fff !important;
+        color: #000 !important;
+        border: 1px solid #ccc !important;
+      }
       .chip {
         background: #fff !important;
         border: 1px solid #ccc !important;
         color: #000 !important;
       }
-
       .callout {
         background: #fff !important;
         border: 1px solid #ccc !important;
         border-left: 4px solid #666 !important;
         color: #000 !important;
       }
-
-      .perm-icon {
+      .code-chip {
         background: #fff !important;
-        border: 1px solid #ccc;
+        border: 1px solid #ccc !important;
         color: #000 !important;
       }
 
-      a { color: #000 !important; text-decoration: underline; }
-
-      /* Show link destinations for external links */
+      /* ---------- Links ---------- */
+      a {
+        color: #000 !important;
+        text-decoration: underline !important;
+      }
+      a[href^="http"],
+      a[href^="mailto"],
+      .code-chip {
+        word-break: break-all !important;
+        overflow-wrap: anywhere !important;
+      }
       a[href^="http"]::after {
         content: " (" attr(href) ")";
         font-size: .8em;
-        color: #444;
-        word-break: break-all;
+        font-weight: normal;
       }
-      a[href^="#"]::after { content: ""; }
 
+      /* ---------- Expand FAQ details ---------- */
       details.faq-item > .faq-body { display: block !important; }
+      details.faq-item summary::after { content: "" !important; }
     }
   </style>
 </head>
@@ -1129,7 +1219,7 @@
         </div>
 
         <div class="hero-actions">
-          <button class="btn btn-primary" type="button" id="printBtn">
+          <button class="btn btn-primary" type="button" id="printBtn" onclick="window.print();">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M6 9V3h12v6"></path>
@@ -1139,7 +1229,10 @@
             <span>Print Privacy Policy</span>
           </button>
 
-          <a class="btn btn-ghost" href="mailto:contact@vyora-ai.technology">
+          <a class="btn btn-ghost"
+             href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=contact%40vyora-ai.technology&amp;su=SugarKill%20Privacy%20Inquiry&amp;body=Hello%20SugarKill%20Privacy%20Team%2C%0A%0AI%20am%20contacting%20you%20regarding%20the%20SugarKill%20Privacy%20Policy.%0A%0AMy%20inquiry%20is%3A%0A%0A%5BPlease%20describe%20your%20privacy-related%20question%20or%20request%20here.%5D%0A%0AThank%20you."
+             target="_blank"
+             rel="noopener noreferrer">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="3" y="5" width="18" height="14" rx="3"></rect>
@@ -1149,7 +1242,13 @@
           </a>
         </div>
 
-        <!-- Privacy commitments at a glance -->
+        <p class="hero-fallback">
+          Gmail not opening?
+          <a href="mailto:contact@vyora-ai.technology?subject=SugarKill%20Privacy%20Inquiry">
+            Send us an email instead
+          </a>.
+        </p>
+
         <div class="commit-card" role="list" aria-label="SugarKill privacy commitments">
           <div class="commit-item" role="listitem">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -1283,7 +1382,6 @@
             and some fields are optional.
           </p>
 
-          <!-- A. Account information -->
           <div class="subcard">
             <h3>A. Account Information</h3>
             <div class="chips">
@@ -1300,7 +1398,6 @@
             </p>
           </div>
 
-          <!-- B. Profile information -->
           <div class="subcard">
             <h3>B. Personal Profile Information</h3>
             <div class="chips">
@@ -1320,7 +1417,6 @@
             </p>
           </div>
 
-          <!-- C. Food information -->
           <div class="subcard">
             <h3>C. Food and Nutrition Information</h3>
             <div class="chips">
@@ -1340,7 +1436,6 @@
             </div>
           </div>
 
-          <!-- D. Exercise information -->
           <div class="subcard">
             <h3>D. Exercise Information</h3>
             <div class="chips">
@@ -1351,7 +1446,6 @@
             </div>
           </div>
 
-          <!-- E. Gamification -->
           <div class="subcard">
             <h3>E. Gamification and Progress</h3>
             <div class="chips">
@@ -1369,7 +1463,6 @@
             </p>
           </div>
 
-          <!-- F. Preferences -->
           <div class="subcard">
             <h3>F. App Preferences</h3>
             <div class="chips">
@@ -1402,7 +1495,6 @@
 
           <div class="perm-grid">
 
-            <!-- CAMERA -->
             <div class="perm-card">
               <div class="perm-head">
                 <span class="perm-icon" aria-hidden="true">
@@ -1425,7 +1517,6 @@
               </ul>
             </div>
 
-            <!-- NOTIFICATIONS -->
             <div class="perm-card">
               <div class="perm-head">
                 <span class="perm-icon" aria-hidden="true">
@@ -1453,7 +1544,6 @@
               </p>
             </div>
 
-            <!-- BOOT COMPLETED -->
             <div class="perm-card">
               <div class="perm-head">
                 <span class="perm-icon" aria-hidden="true">
@@ -1473,7 +1563,6 @@
               </p>
             </div>
 
-            <!-- INTERNET -->
             <div class="perm-card">
               <div class="perm-head">
                 <span class="perm-icon" aria-hidden="true">
@@ -1493,7 +1582,6 @@
               </p>
             </div>
 
-            <!-- NETWORK STATE -->
             <div class="perm-card">
               <div class="perm-head">
                 <span class="perm-icon" aria-hidden="true">
@@ -1622,4 +1710,590 @@
             <h3>Security measures</h3>
             <p>The backend implementation includes measures such as:</p>
             <ul class="clean">
-              <
+              <li>Authenticated API requests.</li>
+              <li>User-scoped database access.</li>
+              <li>Row Level Security policies.</li>
+              <li>Server-side validation.</li>
+              <li>Restricted access to account operations.</li>
+              <li>Rate limiting on relevant backend functions.</li>
+              <li>Server-side handling of provider API credentials.</li>
+            </ul>
+            <p>
+              These measures are intended to reduce risk. No system can guarantee absolute security,
+              and we do not make such a promise.
+            </p>
+          </div>
+        </section>
+
+        <!-- 7. Third-Party Services -->
+        <section class="card" id="third-party-services" aria-labelledby="h-third-party">
+          <h2 id="h-third-party"><span class="num" aria-hidden="true">7</span> Third-Party Services</h2>
+
+          <p>
+            SugarKill relies on the services below to operate its features. Each provider processes
+            information as necessary to perform its function and is subject to its own privacy
+            policy and terms.
+          </p>
+
+          <div class="tp-grid">
+
+            <div class="tp-card">
+              <h3><span class="tp-dot" aria-hidden="true"></span> SUPABASE</h3>
+              <ul class="clean">
+                <li>Authentication.</li>
+                <li>Account management.</li>
+                <li>Cloud database.</li>
+                <li>Data synchronisation.</li>
+                <li>Private profile picture storage.</li>
+              </ul>
+              <a class="tp-link" href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">
+                Supabase Privacy Policy
+              </a>
+            </div>
+
+            <div class="tp-card">
+              <h3><span class="tp-dot" aria-hidden="true"></span> GOOGLE SIGN-IN</h3>
+              <ul class="clean">
+                <li>Authentication through Google identity services.</li>
+              </ul>
+              <a class="tp-link" href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">
+                Google Privacy Policy
+              </a>
+            </div>
+
+            <div class="tp-card">
+              <h3><span class="tp-dot" aria-hidden="true"></span> GOOGLE GEMINI AI</h3>
+              <ul class="clean">
+                <li>AI-powered food image identification.</li>
+              </ul>
+              <a class="tp-link" href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">
+                Google Privacy Policy
+              </a>
+            </div>
+
+            <div class="tp-card">
+              <h3><span class="tp-dot" aria-hidden="true"></span> USDA FOODDATA CENTRAL</h3>
+              <ul class="clean">
+                <li>Nutrition information and food nutrient lookup.</li>
+              </ul>
+              <a class="tp-link" href="https://www.usda.gov/privacy-policy" target="_blank" rel="noopener noreferrer">
+                USDA Privacy Policy
+              </a>
+            </div>
+
+            <div class="tp-card">
+              <h3><span class="tp-dot" aria-hidden="true"></span> OPEN FOOD FACTS</h3>
+              <ul class="clean">
+                <li>Food product and nutritional information, especially packaged and branded products.</li>
+              </ul>
+              <a class="tp-link" href="https://world.openfoodfacts.org/terms-of-use" target="_blank" rel="noopener noreferrer">
+                Open Food Facts Terms
+              </a>
+            </div>
+
+          </div>
+
+          <p class="note">
+            SugarKill does not control these providers&rsquo; independent data practices. Please
+            review their policies for details.
+          </p>
+        </section>
+
+        <!-- 8. Notifications -->
+        <section class="card" id="notifications" aria-labelledby="h-notifications">
+          <h2 id="h-notifications"><span class="num" aria-hidden="true">8</span> Notifications</h2>
+
+          <p>You can control the notification system through the following settings:</p>
+
+          <ul class="clean">
+            <li>Master notification setting.</li>
+            <li>Sugar limit alerts.</li>
+            <li>Exercise reminders.</li>
+            <li>Exercise reminder time.</li>
+            <li>Achievement notifications.</li>
+          </ul>
+
+          <p>
+            Notifications are generated locally by the application, and the notification messages
+            use predefined content. Notification permissions and device settings can affect
+            delivery &mdash; for example, battery optimisation or &ldquo;Do Not Disturb&rdquo; may
+            delay or suppress a notification.
+          </p>
+        </section>
+
+        <!-- 9. Data Sharing -->
+        <section class="card" id="data-sharing" aria-labelledby="h-sharing">
+          <h2 id="h-sharing"><span class="num" aria-hidden="true">9</span> Data Sharing</h2>
+
+          <p>
+            SugarKill does not claim ownership of your personal information. Information is
+            processed or shared with relevant service providers only when required for:
+          </p>
+
+          <ul class="clean">
+            <li>Authentication.</li>
+            <li>AI food identification.</li>
+            <li>Nutrition lookup.</li>
+            <li>Cloud storage.</li>
+            <li>Data synchronisation.</li>
+            <li>Requested application functionality.</li>
+          </ul>
+
+          <div class="subcard">
+            <h3>Leaderboard information</h3>
+            <ul class="clean">
+              <li>Participation is private by default.</li>
+              <li>You must explicitly opt in.</li>
+              <li>
+                Participating users may have their leaderboard display name, ranking, weekly score,
+                XP, reward points and badge count displayed to other leaderboard participants.
+              </li>
+            </ul>
+          </div>
+
+          <div class="callout">
+            <strong>We do not sell or rent your personal information.</strong> We do not claim that
+            all user data is publicly accessible.
+          </div>
+        </section>
+
+        <!-- 10. Data Retention -->
+        <section class="card" id="data-retention" aria-labelledby="h-retention">
+          <h2 id="h-retention"><span class="num" aria-hidden="true">10</span> Data Retention</h2>
+
+          <p>
+            Data is retained as needed to provide the application&rsquo;s functionality and to
+            maintain user accounts. This includes:
+          </p>
+
+          <ul class="clean">
+            <li>Locally stored application data.</li>
+            <li>Cloud-synchronised account information.</li>
+            <li>Private profile images.</li>
+            <li>Temporary processing data.</li>
+          </ul>
+
+          <p>
+            We do not publish specific retention periods. Actual retention periods may depend on the
+            relevant service providers and applicable legal requirements. Account deletion is
+            described in Section 12.
+          </p>
+
+          <p class="note">
+            We do not promise automatic deletion of all third-party provider records. Some data may
+            persist in the systems of external providers, in backups, or with parties outside
+            SugarKill&rsquo;s control.
+          </p>
+        </section>
+
+        <!-- 11. Your Privacy Rights -->
+        <section class="card" id="your-privacy-rights" aria-labelledby="h-rights">
+          <h2 id="h-rights"><span class="num" aria-hidden="true">11</span> Your Privacy Rights</h2>
+
+          <p>Depending on your region, you may have additional rights. Within the application, you can:</p>
+
+          <ul class="clean">
+            <li>Access your personal account information.</li>
+            <li>Update profile information through the available profile settings.</li>
+            <li>Control notification preferences.</li>
+            <li>Opt in or out of leaderboard participation.</li>
+            <li>Request a copy of your account data.</li>
+            <li>Request permanent account deletion.</li>
+          </ul>
+
+          <div class="callout">
+            <strong>Regional laws:</strong> Applicable privacy rights and requirements may differ
+            depending on your country or region. Where relevant, this includes the GDPR and UK GDPR,
+            the California Consumer Privacy Act as amended (CCPA/CPRA), children&rsquo;s privacy
+            requirements such as COPPA where applicable, and other applicable national and regional
+            data protection laws.
+          </div>
+
+          <p class="note">
+            To exercise a right that is not directly available in the application, contact
+            <a href="mailto:contact@vyora-ai.technology">contact@vyora-ai.technology</a>.
+          </p>
+        </section>
+
+        <!-- 12. Data Export and Account Deletion -->
+        <section class="card" id="data-export-deletion" aria-labelledby="h-export">
+          <h2 id="h-export"><span class="num" aria-hidden="true">12</span> Data Export and Account Deletion</h2>
+
+          <div class="subcard">
+            <h3>Data export</h3>
+            <p>SugarKill provides an <strong>Export My Data</strong> feature. The backend supports exporting:</p>
+            <ul class="clean">
+              <li>Account information.</li>
+              <li>Profile information.</li>
+              <li>Settings.</li>
+              <li>Food logs and nutrition snapshots.</li>
+              <li>Exercise sessions.</li>
+              <li>Gamification profile.</li>
+              <li>Reward ledger.</li>
+              <li>Reward transactions.</li>
+              <li>Badges.</li>
+            </ul>
+            <p>
+              The export is generated as a JSON file and saved through Android&rsquo;s system file
+              picker.
+            </p>
+          </div>
+
+          <div class="subcard">
+            <h3>Account deletion</h3>
+            <p>SugarKill provides a <strong>Delete My Account</strong> feature. When you delete your account:</p>
+            <ul class="clean">
+              <li>Deletion requires explicit confirmation.</li>
+              <li>It is a permanent operation.</li>
+              <li>The authenticated user&rsquo;s own account is targeted.</li>
+              <li>The backend removes user-specific database records.</li>
+              <li>Associated private profile picture storage objects are removed.</li>
+              <li>The authentication account is deleted as part of the process.</li>
+              <li>Local account-related data is erased after the server confirms deletion.</li>
+            </ul>
+          </div>
+
+          <div class="callout danger">
+            <strong>Important:</strong> Deletion cannot erase information already retained
+            independently by external providers, backups, or parties outside SugarKill&rsquo;s
+            control. We do not promise a specific deletion completion time.
+          </div>
+        </section>
+
+        <!-- 13. Children's Privacy -->
+        <section class="card" id="childrens-privacy" aria-labelledby="h-children">
+          <h2 id="h-children"><span class="num" aria-hidden="true">13</span> Children&rsquo;s Privacy</h2>
+
+          <p>
+            SugarKill is intended for users aged <strong>10 and above</strong>. Being 10 years old
+            does not automatically satisfy the legal age of digital consent in every country.
+          </p>
+
+          <ul class="clean">
+            <li>
+              Where applicable law requires parental or guardian consent, that consent must be
+              obtained before the relevant personal data processing.
+            </li>
+            <li>Additional protections may apply to children.</li>
+            <li>
+              SugarKill does not knowingly collect children&rsquo;s personal information in violation
+              of applicable law.
+            </li>
+            <li>
+              Parents or legal guardians may contact the company regarding a child&rsquo;s personal
+              information.
+            </li>
+          </ul>
+
+          <div class="callout warn">
+            <strong>Legal review:</strong> The age-related policy and consent mechanism should be
+            reviewed by the business owner or legal reviewer before publication, to confirm that it
+            fits the jurisdictions in which SugarKill is offered.
+          </div>
+        </section>
+
+        <!-- 14. International Data Transfers -->
+        <section class="card" id="international-transfers" aria-labelledby="h-international">
+          <h2 id="h-international"><span class="num" aria-hidden="true">14</span> International Data Transfers</h2>
+
+          <p>
+            SugarKill is intended for worldwide availability. External service providers may
+            process information on servers located in different countries. This means your
+            information may be transferred to and processed in a country other than the one in which
+            you live.
+          </p>
+
+          <p>
+            We do not claim a specific data residency arrangement or a list of hosting countries.
+            Where required, transfers rely on appropriate safeguards offered by the relevant service
+            providers.
+          </p>
+        </section>
+
+        <!-- 15. Changes to This Policy -->
+        <section class="card" id="changes" aria-labelledby="h-changes">
+          <h2 id="h-changes"><span class="num" aria-hidden="true">15</span> Changes to This Privacy Policy</h2>
+
+          <p>
+            SugarKill may update this policy when application features, services or legal
+            requirements change. The updated policy will be published on the official privacy policy
+            webpage with a revised Last Updated date.
+          </p>
+
+          <p>
+            Please review this page periodically. The effective date and last updated date are
+            shown at the top of this page.
+          </p>
+        </section>
+
+        <!-- 16. Contact Information -->
+        <section class="card" id="contact" aria-labelledby="h-contact">
+          <h2 id="h-contact"><span class="num" aria-hidden="true">16</span> Contact Information</h2>
+
+          <p>
+            For privacy requests, questions or concerns, please contact the official privacy and
+            support email address.
+          </p>
+
+          <div class="contact-grid">
+            <div class="contact-item">
+              <span class="contact-label">Company</span>
+              <span class="contact-value">VYORA AI (PRIVATE) LIMITED</span>
+            </div>
+
+            <div class="contact-item">
+              <span class="contact-label">Privacy and Support Email</span>
+              <span class="contact-value">
+                <a href="mailto:contact@vyora-ai.technology">contact@vyora-ai.technology</a>
+              </span>
+            </div>
+
+            <div class="contact-item">
+              <span class="contact-label">Company Website</span>
+              <span class="contact-value">
+                <a href="https://vyora-ai.technology/" target="_blank" rel="noopener noreferrer">
+                  https://vyora-ai.technology/
+                </a>
+              </span>
+            </div>
+
+            <div class="contact-item">
+              <span class="contact-label">Effective Date</span>
+              <span class="contact-value">January 8, 2027</span>
+            </div>
+
+            <div class="contact-item">
+              <span class="contact-label">Last Updated</span>
+              <span class="contact-value">January 8, 2027</span>
+            </div>
+          </div>
+
+          <p class="note">
+            This Privacy Policy webpage is hosted independently through Vercel. Vercel is not the
+            application developer or data controller. VYORA AI (PRIVATE) LIMITED remains the
+            developer and operator of SugarKill.
+          </p>
+        </section>
+
+        <!-- FAQ (expandable) -->
+        <section class="card" id="faq" aria-labelledby="h-faq">
+          <h2 id="h-faq"><span class="num" aria-hidden="true">?</span> Frequently Asked Questions</h2>
+
+          <details class="faq-item">
+            <summary>Does SugarKill sell my personal information?</summary>
+            <div class="faq-body">
+              <p>No. SugarKill does not sell or rent personal information.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Are my food photos uploaded to the cloud?</summary>
+            <div class="faq-body">
+              <p>
+                Food identification images are sent to the AI backend for processing. Confirmed
+                food scan images are saved in app-private local storage. Based on the current
+                implementation, food scan images are not uploaded to permanent cloud storage by
+                SugarKill.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Who can see my leaderboard profile?</summary>
+            <div class="faq-body">
+              <p>
+                Only if you explicitly opt in. Participation is private by default.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>How do I delete my account?</summary>
+            <div class="faq-body">
+              <p>
+                Use the <strong>Delete My Account</strong> feature inside the application. Deletion
+                requires explicit confirmation and is permanent.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>How do I export my data?</summary>
+            <div class="faq-body">
+              <p>
+                Use the <strong>Export My Data</strong> feature inside the application. The export
+                is generated as a JSON file and saved through Android&rsquo;s system file picker.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>How do I contact the privacy team?</summary>
+            <div class="faq-body">
+              <p>
+                Email <a href="mailto:contact@vyora-ai.technology">contact@vyora-ai.technology</a>
+                or use the <strong>Contact Privacy Team</strong> button at the top of this page.
+              </p>
+            </div>
+          </details>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       FOOTER
+       ========================================================= -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <a class="brand" href="#top" aria-label="SugarKill — back to top">
+            <span class="brand-mark" aria-hidden="true">S</span>
+            <span class="brand-text">
+              <span class="brand-name">SugarKill</span>
+            </span>
+          </a>
+          <p class="footer-tagline">Making healthier choices simpler.</p>
+        </div>
+
+        <nav class="footer-links" aria-label="Footer">
+          <a href="#top">Privacy Policy</a>
+          <a href="https://vyora-ai.technology/" target="_blank" rel="noopener noreferrer">Official Website</a>
+          <a href="mailto:contact@vyora-ai.technology">Contact</a>
+        </nav>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; <span id="currentYear">2027</span> SugarKill. All rights reserved.</p>
+        <p>Operated by VYORA AI (PRIVATE) LIMITED.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Back to top -->
+  <button class="back-to-top" id="backToTop" type="button" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 19V5"></path>
+      <path d="M5 12l7-7 7 7"></path>
+    </svg>
+  </button>
+
+  <!-- =========================================================
+       JAVASCRIPT
+       ========================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------- Print button ---------- */
+      // The button uses onclick="window.print();" inline for maximum reliability.
+      // This handler is a defensive fallback in case the inline handler is stripped.
+      var printBtn = document.getElementById('printBtn');
+      if (printBtn) {
+        printBtn.addEventListener('click', function (e) {
+          // If the inline onclick already fired, this is harmless.
+          // If it was stripped, this ensures printing still works.
+          e.preventDefault();
+          window.print();
+        });
+      }
+
+      /* ---------- Mobile TOC toggle ---------- */
+      var toc = document.getElementById('toc');
+      var tocToggle = document.getElementById('tocToggle');
+      if (toc && tocToggle) {
+        tocToggle.addEventListener('click', function () {
+          var isOpen = toc.classList.toggle('is-open');
+          tocToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+      }
+
+      /* ---------- Active TOC link highlighting ---------- */
+      var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.toc-link'));
+      var sections = [];
+      tocLinks.forEach(function (link) {
+        var id = link.getAttribute('href').slice(1);
+        var el = document.getElementById(id);
+        if (el) sections.push({ id: id, el: el, link: link });
+      });
+
+      function updateActiveLink() {
+        if (!sections.length) return;
+        var scrollPos = window.pageYOffset + 140;
+        var current = sections[0];
+        for (var i = 0; i < sections.length; i++) {
+          if (sections[i].el.offsetTop <= scrollPos) current = sections[i];
+        }
+        tocLinks.forEach(function (l) { l.classList.remove('is-active'); });
+        if (current) current.link.classList.add('is-active');
+      }
+
+      var rafPending = false;
+      function onScroll() {
+        if (rafPending) return;
+        rafPending = true;
+        window.requestAnimationFrame(function () {
+          updateActiveLink();
+          rafPending = false;
+        });
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', updateActiveLink);
+      updateActiveLink();
+
+      /* ---------- Back to top ---------- */
+      var backTop = document.getElementById('backToTop');
+      if (backTop) {
+        window.addEventListener('scroll', function () {
+          if (window.pageYOffset > 400) backTop.classList.add('is-visible');
+          else backTop.classList.remove('is-visible');
+        }, { passive: true });
+
+        backTop.addEventListener('click', function () {
+          try {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          } catch (err) {
+            window.scrollTo(0, 0);
+          }
+        });
+      }
+
+      /* ---------- Current year in footer ---------- */
+      var yearEl = document.getElementById('currentYear');
+      if (yearEl) {
+        yearEl.textContent = String(new Date().getFullYear());
+      }
+
+      /* ---------- Smooth scroll for same-page links ---------- */
+      document.addEventListener('click', function (e) {
+        var target = e.target;
+        while (target && target !== document && target.tagName !== 'A') {
+          target = target.parentNode;
+        }
+        if (!target || target.tagName !== 'A') return;
+
+        var href = target.getAttribute('href') || '';
+        if (href.charAt(0) !== '#') return;
+        if (href === '#') return;
+
+        var id = href.slice(1);
+        var el = document.getElementById(id);
+        if (!el) return;
+
+        e.preventDefault();
+        var headerOffset = 90;
+        var top = el.getBoundingClientRect().top + window.pageYOffset - headerOffset;
+        try {
+          window.scrollTo({ top: top, behavior: 'smooth' });
+        } catch (err) {
+          window.scrollTo(0, top);
+        }
+      });
+
+    })();
+  </script>
+</body>
+</html>
